@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
+import * as Linking from "expo-linking";
 import { Image as ExpoImage } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect } from "react";
@@ -123,6 +124,24 @@ const ProductDetails = () => {
     });
   };
 
+  const handleShareToWhatsApp = () => {
+    if (!product) return;
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    const message = `🛍️ Check out this product on Mobo!\n\n${product.title}\nOnly ₹${product.price}\n\nGreat deal!`;
+
+    const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
+
+    Linking.openURL(url).catch(() => {
+      Toast.show({
+        type: "error",
+        text1: "WhatsApp not installed",
+        text2: "Please install WhatsApp to share",
+      });
+    });
+  };
+
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
@@ -180,18 +199,26 @@ const ProductDetails = () => {
           <Text className="text-lg font-black text-foreground tracking-tight">
             Product Details
           </Text>
-          <Pressable
-            onPress={handleToggleWishlist}
-            className="h-11 w-11 rounded-2xl bg-card items-center justify-center border border-border shadow-sm"
-          >
-            <Animated.View style={heartAnimatedStyle}>
-              <Ionicons
-                name={inWishlist ? "heart" : "heart-outline"}
-                size={22}
-                color={inWishlist ? "#ef4444" : foreground}
-              />
-            </Animated.View>
-          </Pressable>
+          <View className="flex-row gap-2">
+            <Pressable
+              onPress={handleShareToWhatsApp}
+              className="h-11 w-11 rounded-2xl bg-card items-center justify-center border border-border shadow-sm"
+            >
+              <Ionicons name="share-social" size={22} color={foreground} />
+            </Pressable>
+            <Pressable
+              onPress={handleToggleWishlist}
+              className="h-11 w-11 rounded-2xl bg-card items-center justify-center border border-border shadow-sm"
+            >
+              <Animated.View style={heartAnimatedStyle}>
+                <Ionicons
+                  name={inWishlist ? "heart" : "heart-outline"}
+                  size={22}
+                  color={inWishlist ? "#ef4444" : foreground}
+                />
+              </Animated.View>
+            </Pressable>
+          </View>
         </View>
       </View>
 
