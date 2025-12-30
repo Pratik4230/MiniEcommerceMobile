@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, View as RNView, ScrollView, Text } from "react-native";
@@ -28,6 +29,8 @@ const Checkout = () => {
 
   const handlePlaceOrder = () => {
     if (!defaultAddress) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+
       Toast.show({
         type: "error",
         text1: "Address Required",
@@ -35,6 +38,8 @@ const Checkout = () => {
       });
       return;
     }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     router.push("/order-success");
     setTimeout(() => {

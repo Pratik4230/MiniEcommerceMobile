@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -51,6 +52,8 @@ const SelectPayment = () => {
   ];
 
   const handleSelectMethod = (method: PaymentMethod) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
     setPaymentMethod(method);
     Toast.show({
       type: "success",
@@ -62,6 +65,8 @@ const SelectPayment = () => {
 
   const handleSaveUpiId = () => {
     if (!customUpiId || !customUpiId.includes("@")) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+
       Toast.show({
         type: "error",
         text1: "Invalid UPI ID",
@@ -69,6 +74,8 @@ const SelectPayment = () => {
       });
       return;
     }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     const method: PaymentMethod = {
       type: "upi_id",

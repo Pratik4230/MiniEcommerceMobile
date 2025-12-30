@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -28,6 +29,8 @@ const ProductCard = ({ product }: { product: Product }) => {
 
   const handleAddToCart = (e: any) => {
     e.stopPropagation();
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     addToCart({
       id: product.id,

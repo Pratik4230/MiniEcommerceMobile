@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
+import * as Haptics from "expo-haptics";
 import { Image as ExpoImage } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect } from "react";
@@ -84,6 +85,8 @@ const ProductDetails = () => {
   const handleAddToCart = () => {
     if (!product) return;
 
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
     addToCart({
       id: product.id,
       title: product.title,
@@ -101,6 +104,8 @@ const ProductDetails = () => {
 
   const handleToggleWishlist = () => {
     if (!product) return;
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     heartScale.value = withSequence(
       withSpring(1.3, { damping: 2, stiffness: 100 }),

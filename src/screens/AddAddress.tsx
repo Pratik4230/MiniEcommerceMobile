@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -49,6 +50,8 @@ const AddAddress = () => {
       !state ||
       !pinCode
     ) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+
       Toast.show({
         type: "error",
         text1: "Missing Fields",
@@ -56,6 +59,8 @@ const AddAddress = () => {
       });
       return;
     }
+
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     addAddress({
       fullName,

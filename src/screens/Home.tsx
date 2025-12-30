@@ -176,7 +176,7 @@ const Home = () => {
                   Mobo Store
                 </Text>
                 <Text className="text-2xl font-black text-foreground tracking-tighter">
-                  Storefront
+                  Welcome Pratik
                 </Text>
               </View>
             </View>

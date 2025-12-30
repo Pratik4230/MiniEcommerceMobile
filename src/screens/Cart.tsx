@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -24,6 +25,8 @@ const Cart = () => {
   const removeItem = useCartStore((state) => state.removeItem);
 
   const handleRemoveItem = (item: CartItem) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+
     removeItem(item.id);
     Toast.show({
       type: "info",
