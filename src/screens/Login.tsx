@@ -1,20 +1,21 @@
-/// <reference types="uniwind/types" />
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import { useUniwind } from "uniwind";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import Toast from "react-native-toast-message";
+import { useCSSVariable } from "uniwind";
 import * as z from "zod";
+import { useAuthStore } from "../store/useAuthStore";
+import api from "../utils/api";
 
 const loginSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
@@ -24,47 +25,95 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 const Login = () => {
-  const { theme } = useUniwind();
+  const mutedForeground = useCSSVariable("--color-muted-foreground") as string;
+  const bgColor = useCSSVariable("--color-background") as string;
+  const border = useCSSVariable("--color-border") as string;
+  const foreground = useCSSVariable("--color-foreground") as string;
+  const card = useCSSVariable("--color-card") as string;
+
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
-      password: "",
+      username: "johnd",
+      password: "m38rmF$",
+    },
+  });
+
+  const login = useMutation({
+    mutationFn: async (data: LoginFormValues) => {
+      const response = await api.post("/auth/login", data);
+      return response.data;
+    },
+    onSuccess: (data) => {
+      if (data.token) {
+        useAuthStore.getState().setToken(data.token);
+      }
+      if (data.user) {
+        useAuthStore.getState().setUser(data.user);
+      }
+
+      Toast.show({
+        type: "success",
+        text1: "Login successful",
+        text2: "You have successfully logged in",
+      });
+    },
+    onError: (error) => {
+      Toast.show({
+        type: "error",
+        text1: "Login failed",
+        text2: "Please check your credentials",
+      });
+      console.error(error);
     },
   });
 
   const onSubmit = (data: LoginFormValues) => {
-    console.log("Login Data:", data);
+    login.mutate(data);
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-white dark:bg-zinc-950"
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    <KeyboardAwareScrollView
+      bottomOffset={62}
+      contentContainerStyle={{ flexGrow: 1, backgroundColor: bgColor }}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
-          className="px-8"
-          showsVerticalScrollIndicator={false}
+        <View
+          style={{ flex: 1, justifyContent: "center", paddingHorizontal: 32 }}
         >
-          <View className="mb-10">
-            <Text className="text-4xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
+          <View style={{ marginBottom: 40 }}>
+            <Text
+              style={{
+                fontSize: 36,
+                fontWeight: "900",
+                color: foreground,
+                letterSpacing: -1.5,
+              }}
+            >
               Welcome back
             </Text>
-            <Text className="text-zinc-500 dark:text-zinc-400 mt-2 text-lg">
+            <Text
+              style={{ color: mutedForeground, marginTop: 8, fontSize: 18 }}
+            >
               Sign in to continue to Mobo
             </Text>
           </View>
 
-          <View className="gap-5">
+          <View style={{ gap: 20 }}>
             <View>
-              <Text className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2 ml-1">
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: "700",
+                  color: foreground,
+                  marginBottom: 8,
+                  marginLeft: 4,
+                }}
+              >
                 Username
               </Text>
               <Controller
@@ -72,20 +121,17 @@ const Login = () => {
                 name="username"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
-                    className={`
-                      h-12 px-4 rounded-xl border
-                      bg-zinc-50 dark:bg-zinc-900
-                      text-zinc-900 dark:text-zinc-50
-                      ${
-                        errors.username
-                          ? "border-red-500"
-                          : "border-zinc-200 dark:border-zinc-800"
-                      }
-                    `}
+                    style={{
+                      height: 56,
+                      paddingHorizontal: 16,
+                      borderRadius: 16,
+                      borderWidth: 1.5,
+                      borderColor: errors.username ? "#ef4444" : border,
+                      backgroundColor: card,
+                      color: foreground,
+                    }}
                     placeholder="Enter your username"
-                    placeholderTextColor={
-                      theme === "dark" ? "#52525b" : "#a1a1aa"
-                    }
+                    placeholderTextColor={mutedForeground}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -94,14 +140,29 @@ const Login = () => {
                 )}
               />
               {errors.username && (
-                <Text className="text-red-500 text-xs mt-1 ml-1">
+                <Text
+                  style={{
+                    color: "#ef4444",
+                    fontSize: 12,
+                    marginTop: 4,
+                    marginLeft: 4,
+                  }}
+                >
                   {errors.username.message}
                 </Text>
               )}
             </View>
 
             <View>
-              <Text className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2 ml-1">
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: "700",
+                  color: foreground,
+                  marginBottom: 8,
+                  marginLeft: 4,
+                }}
+              >
                 Password
               </Text>
               <Controller
@@ -109,20 +170,17 @@ const Login = () => {
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
-                    className={`
-                      h-12 px-4 rounded-xl border
-                      bg-zinc-50 dark:bg-zinc-900
-                      text-zinc-900 dark:text-zinc-50
-                      ${
-                        errors.password
-                          ? "border-red-500"
-                          : "border-zinc-200 dark:border-zinc-800"
-                      }
-                    `}
+                    style={{
+                      height: 56,
+                      paddingHorizontal: 16,
+                      borderRadius: 16,
+                      borderWidth: 1.5,
+                      borderColor: errors.password ? "#ef4444" : border,
+                      backgroundColor: card,
+                      color: foreground,
+                    }}
                     placeholder="Enter your password"
-                    placeholderTextColor={
-                      theme === "dark" ? "#52525b" : "#a1a1aa"
-                    }
+                    placeholderTextColor={mutedForeground}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -131,7 +189,14 @@ const Login = () => {
                 )}
               />
               {errors.password && (
-                <Text className="text-red-500 text-xs mt-1 ml-1">
+                <Text
+                  style={{
+                    color: "#ef4444",
+                    fontSize: 12,
+                    marginTop: 4,
+                    marginLeft: 4,
+                  }}
+                >
                   {errors.password.message}
                 </Text>
               )}
@@ -139,32 +204,46 @@ const Login = () => {
 
             <Pressable
               onPress={handleSubmit(onSubmit)}
-              disabled={isSubmitting}
-              className={`
-                h-12 rounded-xl items-center justify-center mt-4
-                bg-blue-600 active:bg-blue-700
-                ${isSubmitting ? "opacity-70" : "opacity-100"}
-              `}
+              disabled={login.isPending}
+              style={{
+                height: 56,
+                borderRadius: 16,
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 16,
+                backgroundColor: "#2563eb",
+                opacity: login.isPending ? 0.7 : 1,
+              }}
             >
-              <Text className="text-white font-semibold text-base">
-                {isSubmitting ? "Signing in..." : "Sign In"}
+              <Text
+                style={{
+                  color: "#ffffff",
+                  fontWeight: "900",
+                  fontSize: 16,
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                }}
+              >
+                {login.isPending ? "Signing in..." : "Sign In"}
               </Text>
             </Pressable>
           </View>
 
-          <View className="mt-8 items-center pb-8">
+          <View
+            style={{ marginTop: 32, alignItems: "center", paddingBottom: 32 }}
+          >
             <Pressable>
-              <Text className="text-zinc-500 dark:text-zinc-400">
+              <Text style={{ color: mutedForeground, fontWeight: "500" }}>
                 Dont have an account?{" "}
-                <Text className="text-blue-600 dark:text-blue-400 font-medium">
+                <Text style={{ color: "#2563eb", fontWeight: "700" }}>
                   Sign up
                 </Text>
               </Text>
             </Pressable>
           </View>
-        </ScrollView>
+        </View>
       </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScrollView>
   );
 };
 
