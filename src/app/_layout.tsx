@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
+import { useEffect } from "react";
 import "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -12,6 +14,10 @@ const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const token = useAuthStore((state) => state.token);
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync("#000000");
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
