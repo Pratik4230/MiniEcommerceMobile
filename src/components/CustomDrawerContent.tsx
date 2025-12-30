@@ -65,12 +65,6 @@ export const CustomDrawerContent = (props: DrawerContentComponentProps) => {
             <Text className="text-[10px] font-black text-muted-foreground uppercase tracking-[1.5px] mb-1">
               Mobo App
             </Text>
-            <Text className="text-foreground font-black text-xs">
-              Version 1.2.8
-            </Text>
-          </View>
-          <View className="h-8 w-8 bg-card rounded-lg items-center justify-center border border-border">
-            <Ionicons name="sparkles" size={14} color="var(--color-primary)" />
           </View>
         </View>
       </View>

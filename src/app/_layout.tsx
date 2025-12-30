@@ -24,7 +24,7 @@ export default function RootLayout() {
                 name="product/[id]"
                 options={{
                   headerShown: false,
-                  presentation: "formSheet",
+                  presentation: "modal",
                   animation: "slide_from_bottom",
                 }}
               />
@@ -47,6 +47,13 @@ export default function RootLayout() {
                 options={{
                   presentation: "modal",
                   animation: "simple_push",
+                }}
+              />
+              <Stack.Screen
+                name="order-success"
+                options={{
+                  presentation: "modal",
+                  gestureEnabled: false,
                 }}
               />
             </Stack.Protected>

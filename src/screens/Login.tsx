@@ -228,19 +228,6 @@ const Login = () => {
               </Text>
             </Pressable>
           </View>
-
-          <View
-            style={{ marginTop: 32, alignItems: "center", paddingBottom: 32 }}
-          >
-            <Pressable>
-              <Text style={{ color: mutedForeground, fontWeight: "500" }}>
-                Dont have an account?{" "}
-                <Text style={{ color: "#2563eb", fontWeight: "700" }}>
-                  Sign up
-                </Text>
-              </Text>
-            </Pressable>
-          </View>
         </View>
       </TouchableWithoutFeedback>
     </KeyboardAwareScrollView>

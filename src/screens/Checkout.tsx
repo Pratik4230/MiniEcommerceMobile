@@ -36,13 +36,10 @@ const Checkout = () => {
       return;
     }
 
-    Toast.show({
-      type: "success",
-      text1: "Order Placed!",
-      text2: "Your order has been placed successfully",
-    });
-    clearCart();
-    router.back();
+    router.push("/order-success");
+    setTimeout(() => {
+      clearCart();
+    }, 300);
   };
 
   return (
